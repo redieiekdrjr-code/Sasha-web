@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111a35"><title>SUPER CLICKER 3.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px 40px;background:radial-gradient(circle at top,#263d75,#0b1024 70%);color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{color:#69e8ff;margin:8px 0}.sub{color:#b8c8ed}.stats{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:20px auto}.stat,.panel{background:#1c294b;border:1px solid #40598a;border-radius:16px;padding:14px;box-shadow:0 8px 25px #0003}.stat{min-width:100px}.stat b{display:block;font-size:22px;margin-top:5px}
+#coin{width:190px;height:190px;border-radius:50%;border:7px solid #83efff;background:linear-gradient(145deg,#347cff,#823dff);font-size:70px;color:white;box-shadow:0 0 35px #387cff;cursor:pointer;margin:15px auto;touch-action:manipulation}#coin:active{transform:scale(.92)}
+.panel{max-width:430px;margin:14px auto}.buy{width:100%;padding:14px;margin:6px 0;border:0;border-radius:11px;background:#347cff;color:white;font-size:16px;font-weight:bold}.buy:disabled{opacity:.45}.muted{color:#b8c8ed;font-size:13px}
+.progress{height:12px;background:#101a35;border-radius:20px;overflow:hidden}.bar{height:100%;background:#63e7ff;width:0%}
+</style></head><body>
+<h1>SUPER CLICKER 3.0</h1><div class="sub">Кликай, улучшайся и открывай миры!</div>
+<div class="stats"><div class="stat">🪙 Монеты<b id="coins">0</b></div><div class="stat">💎 Кристаллы<b id="gems">0</b></div><div class="stat">⭐ Уровень<b id="level">1</b></div></div>
+<button id="coin" aria-label="Клик">🪙</button><div>Сила клика: <b id="power">1</b> · Автокликеры: <b id="auto">0</b></div>
+<div class="panel"><h2>🛒 Магазин</h2><button class="buy" id="powerBtn">⚡ Улучшить клик</button><button class="buy" id="autoBtn">🤖 Купить автокликер</button><button class="buy" id="gemBtn">💎 Обменять 1000 монет на кристалл</button></div>
+<div class="panel"><h2>🐾 Питомцы</h2><p id="pets">Питомцев: 0</p><button class="buy" id="petBtn">🐶 Купить питомца — 10 💎</button><p class="muted">Каждый питомец увеличивает силу клика на 1.</p></div>
+<div class="panel"><h2>🌍 Миры</h2><p id="world">🌳 Зелёный мир</p><button class="buy" id="worldBtn">Открыть следующий мир — 5000 🪙</button></div>
+<div class="panel"><h2>🏆 Опыт</h2><p id="xpText">0 / 100</p><div class="progress"><div class="bar" id="xpBar"></div></div><p class="muted" id="saveText">Прогресс сохраняется автоматически</p></div>
+<script>
+const defaults={coins:0,gems:0,level:1,power:1,auto:0,pets:0,world:0,xp:0};
+let data;try{data={...defaults,...JSON.parse(localStorage.getItem('superClicker3')||'{}')}}catch{data={...defaults}}
+const worlds=['🌳 Зелёный мир','🔥 Огненный мир','🌌 Космический мир','❄️ Ледяной мир','🌊 Подводный мир'];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('superClicker3',JSON.stringify(data));render()}
+function levelUp(){while(data.xp>=data.level*100){data.xp-=data.level*100;data.level++;data.gems++}}
+function clickCoin(){data.coins+=data.power+data.pets;data.xp+=data.power;levelUp();save()}
+$('coin').addEventListener('click',clickCoin);
+$('powerBtn').onclick=()=>{let c=data.power*50;if(data.coins>=c){data.coins-=c;data.power++;save()}};
+$('autoBtn').onclick=()=>{let c=200+data.auto*200;if(data.coins>=c){data.coins-=c;data.auto++;save()}};
+$('gemBtn').onclick=()=>{if(data.coins>=1000){data.coins-=1000;data.gems++;save()}};
+$('petBtn').onclick=()=>{if(data.gems>=10){data.gems-=10;data.pets++;save()}};
+$('worldBtn').onclick=()=>{if(data.world<worlds.length-1&&data.coins>=5000){data.coins-=5000;data.world++;save()}};
+function render(){
+$('coins').textContent=Math.floor(data.coins).toLocaleString('ru-RU');$('gems').textContent=data.gems;$('level').textContent=data.level;$('power').textContent=data.power;$('auto').textContent=data.auto;$('pets').textContent='Питомцев: '+data.pets;$('world').textContent=worlds[data.world]||worlds[0];
+$('powerBtn').textContent='⚡ Улучшить клик — '+data.power*50+' 🪙';$('powerBtn').disabled=data.coins<data.power*50;
+$('autoBtn').textContent='🤖 Автокликер — '+(200+data.auto*200)+' 🪙';$('autoBtn').disabled=data.coins<200+data.auto*200;
+$('gemBtn').disabled=data.coins<1000;$('petBtn').disabled=data.gems<10;
+$('worldBtn').textContent=data.world===worlds.length-1?'🏆 Все миры открыты':'Открыть следующий мир — 5000 🪙';$('worldBtn').disabled=data.world===worlds.length-1||data.coins<5000;
+$('xpText').textContent=data.xp+' / '+data.level*100;$('xpBar').style.width=(data.xp/(data.level*100)*100)+'%';
+}
+setInterval(()=>{if(data.auto){data.coins+=data.auto*(data.power+data.pets);data.xp+=data.auto;levelUp();save()}},1000);render();
+</script></body></html>
