@@ -1,0 +1,47 @@
+name: Build SUPER CLICKER APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'public/clicker/**'
+      - '.github/workflows/super-clicker-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare Android project
+        run: |
+          mkdir clicker-build
+          cd clicker-build
+          npm init -y
+          npm install @capacitor/core @capacitor/android
+          npm install --save-dev @capacitor/cli
+          mkdir www
+          cp ../public/clicker/index.html www/index.html
+          npx cap init "SUPER CLICKER 3.0" com.sasha.superclicker --web-dir=www
+          npx cap add android
+      - name: Build APK
+        working-directory: clicker-build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUPER-CLICKER-3.0-APK
+          path: clicker-build/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
